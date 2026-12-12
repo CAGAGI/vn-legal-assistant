@@ -8,7 +8,10 @@ import { retrieveClauses } from './services/retrievalService.js';
 import { verifyCitationGrounding } from './services/citationVerifier.js';
 import { getDocumentVersionTree, getClauseVersionLineage } from './services/versionService.js';
 import { runIngestionCycle } from './services/ingestionService.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -183,7 +186,12 @@ app.post('/api/ingestion/run', (req, res) => {
     corpusCount: legalCorpus.length,
   });
 });
+// Phục vụ giao diện Frontend React đã build
+app.use(express.static(path.join(__dirname, '../client/dist')));
 
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+});
 app.listen(config.port, () => {
   console.log(`[VN-Legal-Assistant API] Running on http://localhost:${config.port} (Adapter: ${config.adapterMode})`);
 });
